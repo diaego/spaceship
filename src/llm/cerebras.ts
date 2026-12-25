@@ -1,9 +1,11 @@
+import { LOCAL_KEY, localEngine, localModel } from "./engine.ts"
+
 const API_URL = "https://api.cerebras.ai/v1/chat/completions"
 const MODEL = "gpt-oss-120b"
 
 export const KEY_STORAGE = "cerebras-api-key"
 
-export const storedApiKey = () => localStorage.getItem(KEY_STORAGE)?.trim()
+export const storedApiKey = () => (localEngine() ? LOCAL_KEY : localStorage.getItem(KEY_STORAGE)?.trim())
 
 export type CompletionRequest = {
   apiKey: string
@@ -15,21 +17,19 @@ export type CompletionRequest = {
 }
 
 export async function* streamCompletion({ apiKey, system, user, temperature, maxCompletionTokens, signal }: CompletionRequest) {
-  const response = await fetch(API_URL, {
+  const messages = [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ]
+  const local = localEngine()
+  const body = local
+    ? { model: localModel("writer"), stream: true, temperature, max_tokens: maxCompletionTokens, messages }
+    : { model: MODEL, stream: true, reasoning_effort: "low", temperature, max_completion_tokens: maxCompletionTokens, messages }
+  const response = await fetch(local ? local.url : API_URL, {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: MODEL,
-      stream: true,
-      reasoning_effort: "low",
-      temperature,
-      max_completion_tokens: maxCompletionTokens,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
+    body: JSON.stringify(body),
   })
 
   if (!response.ok) throw new Error(`${response.status} ${await response.text()}`)

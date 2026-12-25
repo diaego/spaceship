@@ -877,7 +877,10 @@
     <dialog id="live-keys" aria-labelledby="live-keys-title" aria-describedby="live-keys-note" closedby="closerequest">
       <form method="dialog" autocomplete="off">
         <h2 id="live-keys-title">launch</h2>
-        <p id="live-keys-note">Lift off from the simulator to call the real API with your own keys, kept in this browser's local storage.</p>
+        <p id="live-keys-note">
+          Lift off from the simulator to call the real API with your own keys, kept in this browser's local storage, or launch local to fly on Ollama models on
+          this machine with no keys.
+        </p>
         <label
           >cerebras
           <input
@@ -911,6 +914,8 @@
         /></label>
         <p class="actions">
           <button type="button" command="close" commandfor="live-keys">abort</button>
+          <button value="local" formnovalidate>launch local</button>
+          <button value="claude" formnovalidate>launch claude</button>
           <button value="live">launch</button>
         </p>
       </form>
